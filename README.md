@@ -26,7 +26,7 @@ A production-quality weather search app: type a city, see current conditions and
 
 ## How to run
 
-**Requirements:** Node 20+ and an [OpenWeatherMap](https://openweathermap.org/) API key (the free tier is enough — no paid "One Call" subscription required). Get one at [openweathermap.org/appid](https://openweathermap.org/appid) if you don't have one; it can take a few minutes to activate after signup.
+**Requirements:** Node 22+ (the app itself only needs Vite's minimum of Node ^20.19/>=22.12, but the test suite's `jsdom`/`undici` dependency needs Node 22's newer internal webidl APIs to even start) and an [OpenWeatherMap](https://openweathermap.org/) API key (the free tier is enough — no paid "One Call" subscription required). Get one at [openweathermap.org/appid](https://openweathermap.org/appid) if you don't have one; it can take a few minutes to activate after signup.
 
 1. **Install dependencies**
 
