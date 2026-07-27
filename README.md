@@ -1,5 +1,7 @@
 # Weather Forecast App
 
+[![CI](https://github.com/dokshor/weather/actions/workflows/ci.yml/badge.svg)](https://github.com/dokshor/weather/actions/workflows/ci.yml)
+
 ## Executive summary
 
 A production-quality weather search app: type a city, see current conditions and a 5-day forecast. Built with React 19 + TypeScript on Vite, structured as a **React Hexagonal Blueprint** (ports & adapters) so business logic never depends on React, `fetch`, or OpenWeatherMap's response shapes. Beyond the base brief it adds:
@@ -24,7 +26,7 @@ A production-quality weather search app: type a city, see current conditions and
 
 ## How to run
 
-**Requirements:** Node 20+ and an [OpenWeatherMap](https://openweathermap.org/) API key (the free tier is enough — no paid "One Call" subscription required). Get one at [openweathermap.org/appid](https://openweathermap.org/appid) if you don't have one; it can take a few minutes to activate after signup.
+**Requirements:** Node 22+ (the app itself only needs Vite's minimum of Node ^20.19/>=22.12, but the test suite's `jsdom`/`undici` dependency needs Node 22's newer internal webidl APIs to even start) and an [OpenWeatherMap](https://openweathermap.org/) API key (the free tier is enough — no paid "One Call" subscription required). Get one at [openweathermap.org/appid](https://openweathermap.org/appid) if you don't have one; it can take a few minutes to activate after signup.
 
 1. **Install dependencies**
 
@@ -60,9 +62,12 @@ npm run test:ui         # Vitest's browser UI
 ## Building
 
 ```bash
-npm run build     # tsc -b && vite build -> dist/
+npm run typecheck
 npm run lint
+npm run build     # tsc -b && vite build -> dist/
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs four independent parallel jobs — typecheck, lint, test, build — on every push/PR to `main`, so each shows up as its own status check and a failure in one doesn't block feedback from the others.
 
 ## Architecture: React Hexagonal Blueprint
 
