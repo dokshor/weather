@@ -67,7 +67,7 @@ npm run lint
 npm run build     # tsc -b && vite build -> dist/
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, lint, test, and build on every push/PR to `main`.
+GitHub Actions (`.github/workflows/ci.yml`) runs four independent parallel jobs — typecheck, lint, test, build — on every push/PR to `main`, so each shows up as its own status check and a failure in one doesn't block feedback from the others.
 
 ## Architecture: React Hexagonal Blueprint
 
