@@ -4,6 +4,7 @@ import { IntlProvider } from 'react-intl'
 import { vi } from 'vitest'
 import { WeatherContainerProvider } from '../di/WeatherContainer'
 import type { WeatherDependencies } from '../di/WeatherContext'
+import type { SearchCitySuggestions } from '../application/ports/SearchCitySuggestions'
 import type { SearchCityWeather } from '../application/ports/SearchCityWeather'
 import type { ApiKeyStore } from '../infrastructure/storage/ApiKeyStore'
 import type { Language } from '../ui/i18n/Language'
@@ -14,6 +15,10 @@ export function createMockSearchCityWeather(): SearchCityWeather {
   // components that call .then/.catch on it — e.g. WeatherPage's default
   // on-mount search — don't crash in tests that don't care about the result.
   return { execute: vi.fn(() => new Promise<never>(() => {})) }
+}
+
+export function createMockSearchCitySuggestions(): SearchCitySuggestions {
+  return { execute: vi.fn().mockResolvedValue([]) }
 }
 
 export function createMockApiKeyStore(initialApiKey: string | null = null): ApiKeyStore {

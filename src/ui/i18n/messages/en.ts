@@ -9,6 +9,8 @@ export const en = {
     'information, we make no representations or warranties of any kind regarding the accuracy, completeness, ' +
     'reliability, or suitability of the weather data presented.',
   'searchPanel.changeApiKey': 'Change API key',
+  'searchPanel.suggestionsLoading': 'Searching…',
+  'searchPanel.suggestionsEmpty': 'No matching cities',
 
   'weatherPanel.heading': 'Weather',
   'weatherPanel.disclaimer':

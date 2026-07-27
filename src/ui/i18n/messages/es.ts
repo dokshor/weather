@@ -11,6 +11,8 @@ export const es: Record<MessageKey, string> = {
     'información precisa y oportuna, no realizamos declaraciones ni garantías de ningún tipo respecto de la ' +
     'exactitud, integridad, confiabilidad o idoneidad de los datos meteorológicos presentados.',
   'searchPanel.changeApiKey': 'Cambiar clave de API',
+  'searchPanel.suggestionsLoading': 'Buscando…',
+  'searchPanel.suggestionsEmpty': 'No se encontraron ciudades',
 
   'weatherPanel.heading': 'Clima',
   'weatherPanel.disclaimer':

@@ -14,12 +14,15 @@ function buildForecast(): WeatherForecast {
   return new WeatherForecast(city, current, [])
 }
 
+function buildRepository(findForecastByCity = vi.fn()): WeatherRepository {
+  return { findForecastByCity, searchCities: vi.fn().mockResolvedValue([]) }
+}
+
 describe('SearchCityWeatherUseCase', () => {
   it('delegates to the repository with the trimmed query', async () => {
     const forecast = buildForecast()
     const findForecastByCity = vi.fn().mockResolvedValue(forecast)
-    const repository: WeatherRepository = { findForecastByCity }
-    const useCase = new SearchCityWeatherUseCase(repository)
+    const useCase = new SearchCityWeatherUseCase(buildRepository(findForecastByCity))
 
     const result = await useCase.execute('  Chicago  ')
 
@@ -29,7 +32,7 @@ describe('SearchCityWeatherUseCase', () => {
 
   it('rejects an empty query without calling the repository', async () => {
     const findForecastByCity = vi.fn()
-    const useCase = new SearchCityWeatherUseCase({ findForecastByCity })
+    const useCase = new SearchCityWeatherUseCase(buildRepository(findForecastByCity))
 
     await expect(useCase.execute('   ')).rejects.toBeInstanceOf(InvalidSearchQueryError)
     expect(findForecastByCity).not.toHaveBeenCalled()
@@ -37,7 +40,7 @@ describe('SearchCityWeatherUseCase', () => {
 
   it('propagates errors raised by the repository', async () => {
     const findForecastByCity = vi.fn().mockRejectedValue(new WeatherServiceError('boom'))
-    const useCase = new SearchCityWeatherUseCase({ findForecastByCity })
+    const useCase = new SearchCityWeatherUseCase(buildRepository(findForecastByCity))
 
     await expect(useCase.execute('Chicago')).rejects.toBeInstanceOf(WeatherServiceError)
   })

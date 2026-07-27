@@ -1,6 +1,11 @@
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { createDependenciesWrapper, createMockApiKeyStore, createMockSearchCityWeather } from '../test/test-utils'
+import {
+  createDependenciesWrapper,
+  createMockApiKeyStore,
+  createMockSearchCitySuggestions,
+  createMockSearchCityWeather,
+} from '../test/test-utils'
 import { WeatherContainerProvider } from './WeatherContainer'
 import { useWeatherContainer } from './useWeatherContainer'
 
@@ -18,7 +23,11 @@ describe('useWeatherContainer', () => {
   it('returns the dependencies injected via the provider', () => {
     const searchCityWeather = createMockSearchCityWeather()
     const apiKeyStore = createMockApiKeyStore()
-    const wrapper = createDependenciesWrapper({ searchCityWeather, apiKeyStore })
+    const wrapper = createDependenciesWrapper({
+      searchCityWeather,
+      searchCitySuggestions: createMockSearchCitySuggestions(),
+      apiKeyStore,
+    })
 
     const { result } = renderHook(() => useWeatherContainer(), { wrapper })
 

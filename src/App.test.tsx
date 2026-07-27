@@ -91,6 +91,31 @@ describe('App (full stack integration through MSW fixtures)', () => {
       expect(await screen.findByText(/We couldn't find "Atlantis"/i)).toBeInTheDocument()
     })
 
+    it('shows autocomplete suggestions after 3 characters and loads the forecast for the one selected', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await screen.findByText('Chicago', {}, { timeout: 3000 })
+
+      server.use(
+        http.get('https://api.openweathermap.org/geo/1.0/direct', () =>
+          HttpResponse.json([{ name: 'Springfield', country: 'US', state: 'IL', lat: 39.78, lon: -89.65 }]),
+        ),
+      )
+
+      const input = screen.getByPlaceholderText('Search by city')
+      await user.type(input, 'Sp')
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+
+      await user.type(input, 'r')
+      const option = await screen.findByRole('option', { name: 'Springfield, IL, US' }, { timeout: 3000 })
+
+      await user.click(option)
+
+      expect(input).toHaveValue('Springfield, IL, US')
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(await screen.findByText('Springfield', {}, { timeout: 3000 })).toBeInTheDocument()
+    })
+
     it('returns to the setup form and forgets the key when "Change API key" is clicked', async () => {
       const user = userEvent.setup()
       render(<App />)

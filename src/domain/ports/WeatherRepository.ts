@@ -1,3 +1,4 @@
+import type { City } from '../entities/City'
 import type { WeatherForecast } from '../entities/WeatherForecast'
 
 /**
@@ -6,4 +7,6 @@ import type { WeatherForecast } from '../entities/WeatherForecast'
  */
 export interface WeatherRepository {
   findForecastByCity(query: string): Promise<WeatherForecast>
+  /** Candidate cities for a partial query, for autocomplete. */
+  searchCities(query: string): Promise<City[]>
 }

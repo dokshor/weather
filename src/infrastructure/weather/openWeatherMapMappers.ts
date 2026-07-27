@@ -13,7 +13,7 @@ import type {
 const NOON_UTC_HOUR = 12
 
 export function mapCityFromGeocoding(dto: GeocodingResultDto): City {
-  return new City(dto.name, dto.country, { latitude: dto.lat, longitude: dto.lon })
+  return new City(dto.name, dto.country, { latitude: dto.lat, longitude: dto.lon }, dto.state)
 }
 
 export function mapCurrentWeather(dto: CurrentWeatherResponseDto): CurrentWeather {

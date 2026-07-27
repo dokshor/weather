@@ -1,5 +1,7 @@
 import { createContext } from 'react'
+import { SearchCitySuggestionsUseCase } from '../application/useCases/SearchCitySuggestionsUseCase'
 import { SearchCityWeatherUseCase } from '../application/useCases/SearchCityWeatherUseCase'
+import type { SearchCitySuggestions } from '../application/ports/SearchCitySuggestions'
 import type { SearchCityWeather } from '../application/ports/SearchCityWeather'
 import { FetchHttpClient } from '../infrastructure/http/FetchHttpClient'
 import { LocalStorageApiKeyStore } from '../infrastructure/storage/LocalStorageApiKeyStore'
@@ -16,6 +18,7 @@ import {
  */
 export interface WeatherDependencies {
   searchCityWeather: SearchCityWeather
+  searchCitySuggestions: SearchCitySuggestions
   apiKeyStore: ApiKeyStore
 }
 
@@ -32,6 +35,7 @@ export function createDefaultDependencies(): WeatherDependencies {
 
   return {
     searchCityWeather: new SearchCityWeatherUseCase(weatherRepository),
+    searchCitySuggestions: new SearchCitySuggestionsUseCase(weatherRepository),
     apiKeyStore,
   }
 }

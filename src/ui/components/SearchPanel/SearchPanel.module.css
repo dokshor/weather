@@ -18,6 +18,10 @@
   color: var(--color-text-dark);
 }
 
+.comboboxWrapper {
+  position: relative;
+}
+
 .input {
   width: 100%;
   padding: 0.75rem 1rem;
@@ -37,6 +41,46 @@
 }
 
 .input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 10;
+  /* Avoid calc() mixing % with rem here — jsdom's test-environment CSS
+     engine can't resolve it (see LanguageSwitcher's earlier fix for the
+     same class of bug), so margin does the offset instead. */
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.375rem 0 0;
+  padding: 0.375rem;
+  list-style: none;
+  background-color: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  max-height: 16rem;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.suggestion,
+.suggestionActive {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-dark);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.suggestionActive {
+  background-color: var(--color-sidebar-bg);
+}
+
+.suggestionStatus {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 

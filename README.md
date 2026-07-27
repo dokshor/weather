@@ -5,9 +5,10 @@
 A production-quality weather search app: type a city, see current conditions and a 5-day forecast. Built with React 19 + TypeScript on Vite, structured as a **React Hexagonal Blueprint** (ports & adapters) so business logic never depends on React, `fetch`, or OpenWeatherMap's response shapes. Beyond the base brief it adds:
 
 - **No secrets in the build.** The OpenWeatherMap API key is entered once in-browser on first run and kept in `localStorage` — never an env var, never in the shipped JS bundle.
+- **Debounced city autocomplete.** Typing 3+ characters queries OpenWeatherMap's geocoding endpoint and shows a keyboard-navigable suggestions dropdown (disambiguated by state/country, e.g. "Springfield, IL, US" vs "Springfield, MO, US"); picking one fetches that exact city's forecast.
 - **English / Spanish / French UI**, via `react-intl`, including locale-correct weekday names.
 - **A °F/°C toggle** and a **mobile-responsive layout** (stacked sidebar, horizontally-scrollable forecast row below tablet width).
-- **99 tests** across domain, application, infrastructure, DI, hooks, and components, run with Vitest + Testing Library + MSW.
+- **128 tests** across domain, application, infrastructure, DI, hooks, and components, run with Vitest + Testing Library + MSW.
 
 ## Libraries used
 
@@ -41,7 +42,7 @@ A production-quality weather search app: type a city, see current conditions and
 
 3. **Enter your API key when prompted.** On first load the app shows a setup screen asking for your OpenWeatherMap key — paste it in and click "Save & continue". There is no `.env` file to configure; the key is saved to your browser's `localStorage` and reused on every later visit (see [API key handling](#api-key-handling) below for why it's done this way, and how to change it later via the "Change API key" link in the sidebar).
 
-4. **Use the app.** Type a city in the search box and press Enter. Switch language (EN/ES/FR) and temperature unit (°F/°C) from the controls in the top-right of the weather panel.
+4. **Use the app.** Type a city in the search box — after 3 characters a suggestions dropdown appears; pick one (click, or arrow keys + Enter) to load its forecast, or just press Enter to search the raw text. Switch language (EN/ES/FR) and temperature unit (°F/°C) from the controls in the top-right of the weather panel.
 
 That's the whole loop — no build step, no seed data, no additional services to run. To build for production or run the test suite, see [Building](#building) and [Testing](#testing) below.
 
@@ -54,7 +55,7 @@ npm run test:coverage   # with coverage report
 npm run test:ui         # Vitest's browser UI
 ```
 
-99 tests across every layer described below: domain value objects/entities, the use case, the infrastructure mapper/adapter/storage (via MSW-mocked HTTP and jsdom's `localStorage`), the DI container, all three custom hooks (including a request-race scenario for search and full round-tripping for the API key and language preference), and components in all three supported languages — down to a full-stack integration test that renders `<App />` and exercises the real composition root, including the first-run API-key prompt and live language switching, against mocked network calls.
+128 tests across every layer described below: domain value objects/entities, both use cases, the infrastructure mapper/adapter/storage (via MSW-mocked HTTP and jsdom's `localStorage`), the DI container, all four custom hooks (including request-race scenarios for both search and autocomplete, debounce-timing coverage via fake timers, and full round-tripping for the API key and language preference), and components in all three supported languages — down to a full-stack integration test that renders `<App />` and exercises the real composition root, including the first-run API-key prompt, live language switching, and picking a city from the autocomplete dropdown, against mocked network calls.
 
 ## Building
 
@@ -70,22 +71,29 @@ The dependency rule flows in one direction only: **UI → Application → Domain
 ```text
 src/
 ├── domain/                    # Pure business logic. No framework, no HTTP, no React.
-│   ├── entities/               City, WeatherForecast, CurrentWeather, DailyForecast,
+│   ├── entities/               City (name, country, optional state, coordinates),
+│   │                            WeatherForecast, CurrentWeather, DailyForecast,
 │   │                            Temperature (value object), WeatherCondition
 │   ├── errors/                 InvalidSearchQueryError, CityNotFoundError,
 │   │                            MissingApiKeyError, WeatherServiceError
-│   └── ports/                  WeatherRepository — the secondary (driven) port
+│   └── ports/                  WeatherRepository — the secondary (driven) port; both
+│                                findForecastByCity(query) and searchCities(query) live
+│                                here since one adapter (one geocoding endpoint) serves both
 │
 ├── application/                Orchestrates domain objects to fulfil one use case.
-│   ├── ports/                  SearchCityWeather — the primary (driving) port
-│   └── useCases/                SearchCityWeatherUseCase implements it, depends only on
-│                                the WeatherRepository interface (never a concrete adapter)
+│   ├── ports/                  SearchCityWeather, SearchCitySuggestions — primary
+│   │                            (driving) ports, one per use case
+│   └── useCases/                SearchCityWeatherUseCase and SearchCitySuggestionsUseCase
+│                                (the latter short-circuits to [] under 3 characters, no
+│                                network call) — each depends only on WeatherRepository
 │
 ├── infrastructure/             Adapters that implement the domain's ports.
 │   ├── http/                   HttpClient interface + FetchHttpClient implementation
 │   ├── storage/                 ApiKeyStore interface + LocalStorageApiKeyStore implementation
-│   └── weather/                OpenWeatherMapWeatherRepository (implements WeatherRepository),
-│                                DTOs, and pure mapper functions (DTO -> domain entity)
+│   └── weather/                OpenWeatherMapWeatherRepository (implements WeatherRepository:
+│                                geocode+weather+forecast for a search, geocode-only with a
+│                                higher result limit for suggestions), DTOs, and pure mapper
+│                                functions (DTO -> domain entity)
 │
 ├── di/                         The Dependency Injection Container (Context)
 │   ├── WeatherContext.ts        the React Context + createDefaultDependencies() composition root
@@ -97,6 +105,11 @@ src/
     ├── hooks/
     │   ├── useWeatherSearch.ts  Search Custom Hook (Primary Port). Small state machine
     │   │                        (idle / loading / success / error) and `search(query)`.
+    │   ├── useCityAutocomplete.ts  Autocomplete Custom Hook (Primary Port). Debounces
+    │   │                        (300ms) calls to SearchCitySuggestions, guards against
+    │   │                        out-of-order responses the same way useWeatherSearch does,
+    │   │                        and fails silently to "no suggestions" on error — a broken
+    │   │                        autocomplete shouldn't block the real search/error path.
     │   ├── useApiKey.ts         API-key Custom Hook (Primary Port). Exposes
     │   │                        `{ apiKey, setApiKey, clearApiKey }`, backed by ApiKeyStore
     │   │                        via the DI container.
@@ -117,7 +130,9 @@ src/
     │   │                        value). The one sanctioned exception is text: any component
     │   │                        that renders copy calls useIntl() itself (see below), the
     │   │                        same way a design system's components read a theme context.
-    │   ├── SearchPanel/         search field, sidebar disclaimer, "Change API key" link
+    │   ├── SearchPanel/         search field + accessible autocomplete combobox (ARIA
+    │   │                        listbox, arrow-key navigation, Escape to close), sidebar
+    │   │                        disclaimer, "Change API key" link
     │   ├── ApiKeySetupForm/     first-run screen asking for an OpenWeatherMap key
     │   ├── LanguageSwitcher/    EN/ES/FR <select>, reads/sets the active locale
     │   ├── WeatherPanel/        switches on WeatherSearchState → Empty/Loading/Error/Success
@@ -127,7 +142,8 @@ src/
     │   ├── UnitToggle/           °F / °C
     │   ├── StatusView/           EmptyView, LoadingView, ErrorView
     │   └── Disclaimer/
-    └── format/                  formatTemperature, formatDayLabel — pure presentation helpers
+    └── format/                  formatTemperature, formatDayLabel, formatCityLabel/
+                                   buildCityQuery — pure presentation helpers
 ```
 
 ### Why this shape
@@ -150,9 +166,24 @@ SearchPanel (input) → WeatherPage.search(query) → useWeatherSearch
 ← WeatherForecast flows back up, hook sets state → WeatherPanel renders it
 ```
 
+### Data flow for autocomplete
+
+```text
+SearchPanel (keystroke) → WeatherPage → useCityAutocomplete.search(query)
+  → [< 3 chars: reset to idle, nothing scheduled]
+  → [>= 3 chars: status → 'loading', debounce 300ms]
+    → useWeatherContainer() → SearchCitySuggestionsUseCase.execute(query)
+      → WeatherRepository.searchCities(query)   [interface]
+        → OpenWeatherMapWeatherRepository        [implementation]
+          → geocode with limit=5 → map each result to City (with state, for disambiguation)
+← City[] flows back up, hook sets state → SearchPanel renders the listbox
+  → user picks a City → WeatherPage builds a disambiguated query ("name,state,country")
+    → the same useWeatherSearch.search() path above runs for that exact city
+```
+
 ### OpenWeatherMap endpoints used
 
-- `/geo/1.0/direct` — resolve the typed city name to coordinates (and its canonical display name/country).
+- `/geo/1.0/direct` — resolve a city name to coordinates. Used two ways: `limit=1` for a direct search (`findForecastByCity`), `limit=5` for autocomplete (`searchCities`) — same endpoint, same adapter, different query shape.
 - `/data/2.5/weather` — current conditions for those coordinates.
 - `/data/2.5/forecast` — 5-day / 3-hour forecast; `openWeatherMapMappers.ts` groups the 3-hourly entries by UTC calendar day, taking the low/high across each day and the condition from the slot closest to solar noon as the day's representative icon.
 
@@ -172,7 +203,7 @@ Net effect: no `.env` file, nothing key-shaped in the git history, and nothing k
 
 The layout — light sidebar with a search field and legal disclaimer, a blue-gradient panel with a large current-conditions display, and a 5-day forecast row of glassy cards — follows the reference screenshot provided. Font is Inter (self-hosted via `@fontsource`); icons are from [weather-icons](http://erikflowers.github.io/weather-icons/), mapped from OpenWeatherMap's icon codes in `ui/components/WeatherIcon/iconMap.ts`.
 
-Beyond the reference: a first-run API-key setup screen, a language switcher (EN/ES/FR), a °F/°C unit toggle, a mobile-responsive layout (the sidebar and weather panel stack vertically under 768px, the 5-day row becomes horizontally scrollable instead of squeezing), and explicit loading/"city not found"/"invalid API key" states (the reference only shows the success state). The app also auto-loads a default city on first load instead of showing a blank panel.
+Beyond the reference: a first-run API-key setup screen, a debounced city autocomplete dropdown under the search field, a language switcher (EN/ES/FR), a °F/°C unit toggle, a mobile-responsive layout (the sidebar and weather panel stack vertically under 768px, the 5-day row becomes horizontally scrollable instead of squeezing), and explicit loading/"city not found"/"invalid API key" states (the reference only shows the success state). The app also auto-loads a default city on first load instead of showing a blank panel.
 
 ## Known limitations
 

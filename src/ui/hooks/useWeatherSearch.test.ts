@@ -6,7 +6,12 @@ import { Temperature } from '../../domain/entities/Temperature'
 import { WeatherCondition } from '../../domain/entities/WeatherCondition'
 import { WeatherForecast } from '../../domain/entities/WeatherForecast'
 import { CityNotFoundError, MissingApiKeyError, WeatherServiceError } from '../../domain/errors/WeatherErrors'
-import { createDependenciesWrapper, createMockApiKeyStore, createMockSearchCityWeather } from '../../test/test-utils'
+import {
+  createDependenciesWrapper,
+  createMockApiKeyStore,
+  createMockSearchCitySuggestions,
+  createMockSearchCityWeather,
+} from '../../test/test-utils'
 import { useWeatherSearch } from './useWeatherSearch'
 
 function buildForecast(cityName = 'Chicago'): WeatherForecast {
@@ -16,7 +21,11 @@ function buildForecast(cityName = 'Chicago'): WeatherForecast {
 }
 
 function buildWrapper(searchCityWeather = createMockSearchCityWeather()) {
-  return createDependenciesWrapper({ searchCityWeather, apiKeyStore: createMockApiKeyStore('test-key') })
+  return createDependenciesWrapper({
+    searchCityWeather,
+    searchCitySuggestions: createMockSearchCitySuggestions(),
+    apiKeyStore: createMockApiKeyStore('test-key'),
+  })
 }
 
 describe('useWeatherSearch', () => {

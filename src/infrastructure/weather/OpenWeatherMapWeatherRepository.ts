@@ -1,5 +1,6 @@
 import { CityNotFoundError, MissingApiKeyError } from '../../domain/errors/WeatherErrors'
 import { WeatherForecast } from '../../domain/entities/WeatherForecast'
+import type { City } from '../../domain/entities/City'
 import type { WeatherRepository } from '../../domain/ports/WeatherRepository'
 import type { HttpClient } from '../http/HttpClient'
 import type { ApiKeyProvider, OpenWeatherMapConfig } from './OpenWeatherMapConfig'
@@ -14,6 +15,8 @@ import {
   mapCurrentWeather,
 } from './openWeatherMapMappers'
 
+const AUTOCOMPLETE_RESULT_LIMIT = 5
+
 export class OpenWeatherMapWeatherRepository implements WeatherRepository {
   private readonly config: OpenWeatherMapConfig
   private readonly httpClient: HttpClient
@@ -26,14 +29,8 @@ export class OpenWeatherMapWeatherRepository implements WeatherRepository {
   }
 
   async findForecastByCity(query: string): Promise<WeatherForecast> {
-    const apiKey = this.getApiKey()
-    if (!apiKey) {
-      throw new MissingApiKeyError()
-    }
-
-    const geocodingResults = await this.httpClient.getJson<GeocodingResultDto[]>(
-      this.buildGeocodingUrl(query, apiKey),
-    )
+    const apiKey = this.requireApiKey()
+    const geocodingResults = await this.geocode(query, 1, apiKey)
     const location = geocodingResults[0]
     if (!location) {
       throw new CityNotFoundError(query)
@@ -51,8 +48,26 @@ export class OpenWeatherMapWeatherRepository implements WeatherRepository {
     )
   }
 
-  private buildGeocodingUrl(query: string, apiKey: string): string {
-    const params = new URLSearchParams({ q: query, limit: '1', appid: apiKey })
+  async searchCities(query: string): Promise<City[]> {
+    const apiKey = this.requireApiKey()
+    const results = await this.geocode(query, AUTOCOMPLETE_RESULT_LIMIT, apiKey)
+    return results.map(mapCityFromGeocoding)
+  }
+
+  private requireApiKey(): string {
+    const apiKey = this.getApiKey()
+    if (!apiKey) {
+      throw new MissingApiKeyError()
+    }
+    return apiKey
+  }
+
+  private geocode(query: string, limit: number, apiKey: string): Promise<GeocodingResultDto[]> {
+    return this.httpClient.getJson<GeocodingResultDto[]>(this.buildGeocodingUrl(query, limit, apiKey))
+  }
+
+  private buildGeocodingUrl(query: string, limit: number, apiKey: string): string {
+    const params = new URLSearchParams({ q: query, limit: String(limit), appid: apiKey })
     return `${this.config.baseUrl}/geo/1.0/direct?${params.toString()}`
   }
 

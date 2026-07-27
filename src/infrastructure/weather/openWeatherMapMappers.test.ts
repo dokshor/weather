@@ -20,6 +20,14 @@ describe('mapCityFromGeocoding', () => {
     expect(city.name).toBe('Chicago')
     expect(city.country).toBe('US')
     expect(city.coordinates).toEqual({ latitude: 41.8781, longitude: -87.6298 })
+    expect(city.state).toBeUndefined()
+  })
+
+  it('carries the state through when the geocoding result has one', () => {
+    const dto: GeocodingResultDto = { name: 'Springfield', country: 'US', lat: 39.78, lon: -89.65, state: 'IL' }
+    const city = mapCityFromGeocoding(dto)
+
+    expect(city.state).toBe('IL')
   })
 })
 

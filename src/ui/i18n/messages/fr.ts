@@ -12,6 +12,8 @@ export const fr: Record<MessageKey, string> = {
     "garantie quant à l'exactitude, l'exhaustivité, la fiabilité ou la pertinence des données météorologiques " +
     'présentées.',
   'searchPanel.changeApiKey': 'Changer la clé API',
+  'searchPanel.suggestionsLoading': 'Recherche…',
+  'searchPanel.suggestionsEmpty': 'Aucune ville trouvée',
 
   'weatherPanel.heading': 'Météo',
   'weatherPanel.disclaimer':

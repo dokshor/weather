@@ -1,11 +1,20 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { createDependenciesWrapper, createMockApiKeyStore, createMockSearchCityWeather } from '../../test/test-utils'
+import {
+  createDependenciesWrapper,
+  createMockApiKeyStore,
+  createMockSearchCitySuggestions,
+  createMockSearchCityWeather,
+} from '../../test/test-utils'
 import { useApiKey } from './useApiKey'
 
 function buildWrapper(initialApiKey: string | null = null) {
   const apiKeyStore = createMockApiKeyStore(initialApiKey)
-  const wrapper = createDependenciesWrapper({ searchCityWeather: createMockSearchCityWeather(), apiKeyStore })
+  const wrapper = createDependenciesWrapper({
+    searchCityWeather: createMockSearchCityWeather(),
+    searchCitySuggestions: createMockSearchCitySuggestions(),
+    apiKeyStore,
+  })
   return { wrapper, apiKeyStore }
 }
 

@@ -1,15 +1,21 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { createMockApiKeyStore, createMockSearchCityWeather, renderWithDependencies } from '../../../test/test-utils'
+import {
+  createMockApiKeyStore,
+  createMockSearchCitySuggestions,
+  createMockSearchCityWeather,
+  renderWithDependencies,
+} from '../../../test/test-utils'
 import { ApiKeyGate } from './ApiKeyGate'
 
 function renderGate(initialApiKey: string | null, onLanguageChange = vi.fn()) {
   const apiKeyStore = createMockApiKeyStore(initialApiKey)
-  renderWithDependencies(
-    <ApiKeyGate onLanguageChange={onLanguageChange} />,
-    { searchCityWeather: createMockSearchCityWeather(), apiKeyStore },
-  )
+  renderWithDependencies(<ApiKeyGate onLanguageChange={onLanguageChange} />, {
+    searchCityWeather: createMockSearchCityWeather(),
+    searchCitySuggestions: createMockSearchCitySuggestions(),
+    apiKeyStore,
+  })
   return { apiKeyStore }
 }
 

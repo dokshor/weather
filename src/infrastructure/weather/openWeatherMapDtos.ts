@@ -3,6 +3,7 @@ export interface GeocodingResultDto {
   country: string
   lat: number
   lon: number
+  state?: string
 }
 
 export interface WeatherConditionDto {
