@@ -1,0 +1,9 @@
+.disclaimer {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}

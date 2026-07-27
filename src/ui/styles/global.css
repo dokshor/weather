@@ -1,0 +1,50 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+@import 'weather-icons/css/weather-icons.min.css';
+
+:root {
+  --color-sidebar-bg: #f6f6f7;
+  --color-sidebar-border: #e4e4e8;
+  --color-text-dark: #18181b;
+  --color-text-muted: #6b6b72;
+
+  --color-input-bg: #ffffff;
+  --color-input-border: #d6d6dc;
+  --color-accent: #1b4f9c;
+
+  --color-panel-gradient-start: #1b4f9c;
+  --color-panel-gradient-end: #6fc6f0;
+  --color-text-on-panel: #ffffff;
+  --color-text-on-panel-muted: rgba(255, 255, 255, 0.88);
+
+  --color-card-gradient-start: rgba(255, 255, 255, 0.3);
+  --color-card-gradient-end: rgba(13, 46, 80, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--color-text-dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  font-family: inherit;
+}

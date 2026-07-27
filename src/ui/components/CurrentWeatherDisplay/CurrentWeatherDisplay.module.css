@@ -1,0 +1,37 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-on-panel);
+  text-align: center;
+  padding: 1rem 0 2.5rem;
+}
+
+.cityName {
+  margin: 0.5rem 0 0;
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.temperature {
+  margin: 0;
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0.5rem 0 1.5rem;
+  }
+
+  .cityName {
+    font-size: 2.25rem;
+  }
+
+  .temperature {
+    font-size: 3.75rem;
+  }
+}

@@ -1,0 +1,19 @@
+.heading {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text-on-panel);
+}
+
+.list {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  list-style: none;
+  /* Cards have a min-width (see ForecastCard) so on narrow viewports they
+     no longer fit five-across; this lets the row scroll instead of squeezing. */
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
