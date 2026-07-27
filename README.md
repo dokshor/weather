@@ -1,5 +1,7 @@
 # Weather Forecast App
 
+[![CI](https://github.com/dokshor/weather/actions/workflows/ci.yml/badge.svg)](https://github.com/dokshor/weather/actions/workflows/ci.yml)
+
 ## Executive summary
 
 A production-quality weather search app: type a city, see current conditions and a 5-day forecast. Built with React 19 + TypeScript on Vite, structured as a **React Hexagonal Blueprint** (ports & adapters) so business logic never depends on React, `fetch`, or OpenWeatherMap's response shapes. Beyond the base brief it adds:
@@ -60,9 +62,12 @@ npm run test:ui         # Vitest's browser UI
 ## Building
 
 ```bash
-npm run build     # tsc -b && vite build -> dist/
+npm run typecheck
 npm run lint
+npm run build     # tsc -b && vite build -> dist/
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, lint, test, and build on every push/PR to `main`.
 
 ## Architecture: React Hexagonal Blueprint
 
